@@ -1,0 +1,45 @@
+# ov-watch .gitignore
+# 智能手表固件项目 | STM32F407 + LVGL v9.x
+
+# ========== Build outputs ==========
+firmware/build/
+*.o
+*.obj
+*.crf
+*.d
+*.dep
+*.axf
+*.elf
+*.hex
+*.bin
+*.lnp
+*.map
+*.build_log.htm
+*.htm
+*.lst
+
+# ========== CodeGraph ==========
+.codegraph/codegraph.db
+.codegraph/cache/
+
+# ========== IDE / Editor ==========
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ========== Debug artifacts ==========
+*.tlog
+*.lastbuildstate
+*.idb
+*.pdb
+JLinkLog.txt
+*.jlink
+
+# ========== Misc ==========
+*.tmp
+*.log
+__pycache__/
+*.pyc

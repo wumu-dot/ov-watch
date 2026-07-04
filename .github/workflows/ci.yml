@@ -1,0 +1,88 @@
+name: ov-watch CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [ov-watch]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install ARM GCC toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Build ${{ matrix.target }}
+        run: |
+          cd firmware
+          make -j$(nproc) all
+
+      - name: Verify artifacts
+        run: |
+          test -f firmware/build/ov-watch.elf  || exit 1
+          test -f firmware/build/ov-watch.hex || exit 1
+          test -f firmware/build/ov-watch.bin || exit 1
+          echo "✅ All artifacts generated"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ov-watch-firmware
+          path: |
+            firmware/build/ov-watch.elf
+            firmware/build/ov-watch.hex
+            firmware/build/ov-watch.bin
+
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: sudo apt-get install -y cppcheck
+
+      - name: Static analysis
+        run: |
+          cd firmware
+          cppcheck --enable=warning,performance,unusedFunction \
+            --suppress=missingIncludeSystem \
+            --suppress=noExplicitConstructor \
+            Core/ App/ 2>&1 | tee cppcheck.log
+          if grep -q "error:" cppcheck.log; then
+            echo "❌ cppcheck found errors"
+            exit 1
+          fi
+          echo "✅ cppcheck passed"
+
+  spec-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: FreeRTOS stack size check
+        run: |
+          STACK_MIN=$(grep -oP 'configMINIMAL_STACK_SIZE\s+\K\d+' firmware/Core/Inc/FreeRTOSConfig.h || echo "0")
+          if [ "$STACK_MIN" -lt 128 ]; then
+            echo "❌ configMINIMAL_STACK_SIZE must be >= 128, got $STACK_MIN"
+            exit 1
+          fi
+          echo "✅ FreeRTOS stack OK ($STACK_MIN)"
+
+      - name: HSE frequency range check
+        run: |
+          HSE_VAL=$(grep -oP 'HSE_VALUE\s+\K\d+' firmware/Core/Inc/stm32f4xx_hal_conf.h | head -1 || echo "0")
+          if [ "$HSE_VAL" -lt 4000000 ] || [ "$HSE_VAL" -gt 25000000 ]; then
+            echo "❌ HSE_VALUE out of range (4M-25M), got $HSE_VAL"
+            exit 1
+          fi
+          echo "✅ HSE frequency OK ($HSE_VAL Hz)"
