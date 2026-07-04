@@ -1,7 +1,7 @@
 # ov-watch 交接文档
 
 > 📅 最后更新：2026-07-04
-> 🏷️ 当前版本：v0.6 — 全部 SUB-FEAT 完成 (相册 3 图取模)
+> 🏷️ 当前版本：v0.6 — 全部 SUB-FEAT 完成 (相册 3 图 16灰 / 菜单光标记忆)
 
 ---
 
@@ -19,7 +19,7 @@
 | **电机控制** | ✅ 全步500Hz脉冲模式, 25/50/100p, 实时CW/CCW |
 | **表盘** | ✅ 时间/日期/星期/天气/温湿度 |
 | **ESP32 桥接** | ✅ UART DMA 帧解析 + RTC 同步 |
-| **相册** | ✅ 3 张 RGB565 取模 (guga 109×160, hua 73×80, yue 93×80) |
+| **相册** | ✅ 3 张 128×160 16灰(4bpp), 每张10240B, 统一解码 |
 
 ## 2. 页面架构
 
@@ -66,8 +66,8 @@ PAGE_POMODORO   ──→ ui_pomodoro.c    番茄钟 25:00 倒计时 ✅
 | `App/ui/ui_motor.c` | 电机角度控制, 队列发目标 ✅ |
 | `Core/Src/freertos.c` | StartTaskMotor: 全步500Hz裸寄存器 ✅ |
 | `App/ui/ui_apps.c` | 已清空 — 全部迁移 |
-| `App/ui/ui_album.c` | 相册, 3 张 RGB565 取模 ✅ |
-| `App/ui/album_img_*_c.inc` | 取模数据文件 (guga/hua/yue) |
+| `App/ui/ui_album.c` | 相册, 3 张 128×160 4bpp 取模 ✅ |
+| `App/ui/album_img_*_c.inc` | 取模数据 (guga/hua/yue, 各 ~52KB) |
 | `App/ui/ui_home.c` | 表盘, 时间/日期/星期/天气/温湿度 |
 | `Middleware/gui/gui.c` | g_page_table[7] + gui_init + gui_task |
 | `App/tasks/weather_bridge.c` | ESP32 UART DMA 帧解析 + RTC 同步 |
@@ -124,7 +124,17 @@ Motor Task: StartTaskMotor (freertos.c)
 UI: motor_update() 每100ms查 EvtMotorHandle → "running"→"idle"
 ```
 
-## 8. 待办
+## 8. 仓库
+
+- GitHub: [https://github.com/wumu-dot/ov-watch](https://github.com/wumu-dot/ov-watch)
+
+## 9. 最新变更 (v0.6 final)
+
+- **相册统一 4bpp**: 3 张全部 128×160 16灰, 移除 RGB565/8bit 分支, 代码精简 ~30 行
+- **菜单光标记忆**: 从子页面返回时停在上次位置, 不再跳回第一项
+- **垃圾清理**: 删除 11 个旧版取模中间文件 (gen_album.c/exe, *_fixed/*_clean/*_3/4/5.inc)
+
+## 10. 待办
 
 1. ~~番茄钟 UI 重做~~ ✅ v0.4
 2. ~~SUB-FEAT-002 秒表~~ ✅ v0.5
