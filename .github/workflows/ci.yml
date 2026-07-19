@@ -71,7 +71,7 @@ jobs:
 
       - name: FreeRTOS stack size check
         run: |
-          STACK_MIN=$(grep -oP 'configMINIMAL_STACK_SIZE[^)]*\(\K\d+' firmware/Core/Inc/FreeRTOSConfig.h || echo "0")
+          STACK_MIN=$(grep 'configMINIMAL_STACK_SIZE' firmware/Core/Inc/FreeRTOSConfig.h | grep -oE '[0-9]+' | tail -1)
           if [ "$STACK_MIN" -lt 128 ]; then
             echo "❌ configMINIMAL_STACK_SIZE must be >= 128, got $STACK_MIN"
             exit 1
