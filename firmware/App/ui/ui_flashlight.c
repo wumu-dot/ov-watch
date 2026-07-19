@@ -9,11 +9,11 @@
 #include "ui_state_machine.h"
 #include "st7735.h"
 #include "main.h"
+#include "pin_config.h"
 #include "app_config.h"
 
-#define BL_PERIOD 65535
-#define BL_MAX    BL_PERIOD
-#define BL_DEF    (LCD_BRIGHTNESS_DEFAULT * 10)  /* 800 */
+#define BL_MAX    LCD_BL_PERIOD                /* 999 = 100% */
+#define BL_DEF    (LCD_BRIGHTNESS_DEFAULT * LCD_BL_PERIOD / 100)  /* ~80% */
 
 #define WHITE 0xFFFF
 

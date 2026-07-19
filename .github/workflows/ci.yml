@@ -86,3 +86,11 @@ jobs:
             exit 1
           fi
           echo "✅ HSE frequency OK ($HSE_VAL Hz)"
+
+  doc-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check CLAUDE.md vs source code
+        run: bash scripts/check-doc-drift.sh firmware/ CLAUDE.md

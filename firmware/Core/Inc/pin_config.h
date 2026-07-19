@@ -33,9 +33,14 @@
 #define LCD_SPI_BAUDRATE    9000000UL   /* 9MHz, 面包板稳定速率 */
 #define LCD_ROTATION        0           /* 0/1/2/3 旋转角度 */
 
-/* 背光 PWM */
+/* 面板 GRAM 偏移 (GREENTAB 128x160: col=2, row=1; REDTAB/BLACKTAB: col=0, row=0) */
+#define LCD_COL_OFFSET      2
+#define LCD_ROW_OFFSET      1
+
+/* 背光 PWM — 1kHz (84MHz÷84÷1000), 人眼不可感知 */
 #define LCD_BL_TIM          TIM3
 #define LCD_BL_CHANNEL      TIM_CHANNEL_3
+#define LCD_BL_PERIOD       999     /* ARR: 0~999 = 0%~100% duty */
 
 /* ================================================================
  * SPI2 — Flash (W25Q64)

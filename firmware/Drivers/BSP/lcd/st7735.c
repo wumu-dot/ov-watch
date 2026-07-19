@@ -181,7 +181,7 @@ void st7735_sleep(bool enable) {
 
 void st7735_set_brightness(uint8_t pct) {
     if (pct > 100) pct = 100;
-    st7735_set_backlight_pwm((uint16_t)pct * 10);
+    st7735_set_backlight_pwm((uint16_t)pct * LCD_BL_PERIOD / 100);
 }
 
 void st7735_set_rotation(uint8_t rotation) {
@@ -222,20 +222,23 @@ void st7735_set_rotation(uint8_t rotation) {
 void st7735_flush_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h) {
     if (!clip_rect(&x, &y, &w, &h)) return;
 
-    uint16_t x2 = x + w - 1;
-    uint16_t y2 = y + h - 1;
+    /* 加面板 GRAM 偏移 (GREENTAB: col+2, row+1) */
+    uint16_t x1 = x + LCD_COL_OFFSET;
+    uint16_t y1 = y + LCD_ROW_OFFSET;
+    uint16_t x2 = x + w - 1 + LCD_COL_OFFSET;
+    uint16_t y2 = y + h - 1 + LCD_ROW_OFFSET;
 
-    /* CASET: 列地址窗口 */
+    /* CASET: 列地址窗口 (含偏移) */
     lcd_write_cmd(0x2A);
-    lcd_write_data8(x >> 8);
-    lcd_write_data8(x & 0xFF);
+    lcd_write_data8(x1 >> 8);
+    lcd_write_data8(x1 & 0xFF);
     lcd_write_data8(x2 >> 8);
     lcd_write_data8(x2 & 0xFF);
 
-    /* RASET: 行地址窗口 */
+    /* RASET: 行地址窗口 (含偏移) */
     lcd_write_cmd(0x2B);
-    lcd_write_data8(y >> 8);
-    lcd_write_data8(y & 0xFF);
+    lcd_write_data8(y1 >> 8);
+    lcd_write_data8(y1 & 0xFF);
     lcd_write_data8(y2 >> 8);
     lcd_write_data8(y2 & 0xFF);
 
@@ -308,20 +311,23 @@ void st7735_flush_direct(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
 {
     if (!clip_rect(&x, &y, &w, &h) || !px_map) return;
 
-    uint16_t x2 = x + w - 1;
-    uint16_t y2 = y + h - 1;
+    /* 加面板 GRAM 偏移 */
+    uint16_t x1 = x + LCD_COL_OFFSET;
+    uint16_t y1 = y + LCD_ROW_OFFSET;
+    uint16_t x2 = x + w - 1 + LCD_COL_OFFSET;
+    uint16_t y2 = y + h - 1 + LCD_ROW_OFFSET;
 
-    /* CASET */
+    /* CASET (含偏移) */
     lcd_write_cmd(0x2A);
-    lcd_write_data8(x >> 8);
-    lcd_write_data8(x & 0xFF);
+    lcd_write_data8(x1 >> 8);
+    lcd_write_data8(x1 & 0xFF);
     lcd_write_data8(x2 >> 8);
     lcd_write_data8(x2 & 0xFF);
 
-    /* RASET */
+    /* RASET (含偏移) */
     lcd_write_cmd(0x2B);
-    lcd_write_data8(y >> 8);
-    lcd_write_data8(y & 0xFF);
+    lcd_write_data8(y1 >> 8);
+    lcd_write_data8(y1 & 0xFF);
     lcd_write_data8(y2 >> 8);
     lcd_write_data8(y2 & 0xFF);
 
@@ -642,7 +648,7 @@ void st7735_draw_bitmap(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const ui
  * 背光 PWM
  * ================================================================ */
 void st7735_set_backlight_pwm(uint16_t duty) {
-    if (duty > 1000) duty = 1000;
+    if (duty > LCD_BL_PERIOD) duty = LCD_BL_PERIOD;
     __HAL_TIM_SET_COMPARE(&htim3, LCD_BL_CHANNEL, duty);
 }
 

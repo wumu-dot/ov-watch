@@ -77,9 +77,9 @@ static void on_key(lv_event_t *e)
     case LV_KEY_RIGHT:
         if (s_running) break;
         if (now - s_right_tick < 400) {
-            if (s_step == 25)      s_step = 50;
-            else if (s_step == 50) s_step = 100;
-            else                   s_step = 25;
+            if (s_step == 50)      s_step = 100;
+            else if (s_step == 100) s_step = 150;
+            else                    s_step = 50;
             s_right_tick = 0;
             lv_label_set_text_fmt(s_label_step, "+%ldp", (long)s_step);
             lv_label_set_text_fmt(s_label_val, "%ld", (long)s_step);
@@ -120,7 +120,7 @@ lv_obj_t *motor_create(void)
     s_label_val = lv_label_create(scr);
     lv_obj_set_style_text_color(s_label_val, CLR_WHITE, 0);
     lv_obj_set_style_text_font(s_label_val, &lv_font_montserrat_32, 0);
-    lv_label_set_text(s_label_val, "25");
+    lv_label_set_text(s_label_val, "100");
     lv_obj_align(s_label_val, LV_ALIGN_CENTER, 0, -4);
 
     /* 状态 */
@@ -134,7 +134,7 @@ lv_obj_t *motor_create(void)
     s_label_step = lv_label_create(scr);
     lv_obj_set_style_text_color(s_label_step, CLR_DIM, 0);
     lv_obj_set_style_text_font(s_label_step, &lv_font_montserrat_14, 0);
-    lv_label_set_text(s_label_step, "+25p");
+    lv_label_set_text(s_label_step, "+100p");
     lv_obj_align(s_label_step, LV_ALIGN_BOTTOM_MID, 0, -8);
 
     LOG("motor: pulse mode create done");
@@ -144,10 +144,11 @@ lv_obj_t *motor_create(void)
 void motor_enter(lv_obj_t *scr)
 {
     (void)scr;
-    s_step        = 25;
+    s_step        = 100;
     s_running     = false;
     s_dir         = 1;
     s_right_tick  = 0;
+    osEventFlagsClear(EvtMotorHandle, 0x01);  /* 清上次退出残留的完成标志 */
 }
 
 void motor_update(lv_obj_t *scr)

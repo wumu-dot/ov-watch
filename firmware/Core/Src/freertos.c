@@ -91,7 +91,7 @@ void StartTaskMotor(void *argument) {
 
     /* delta 直接是脉冲数. 500Hz → 每个脉冲 2ms */
     int32_t pulses = (int32_t)((delta >= 0) ? delta : -delta);
-    if (pulses < 25) pulses = 25;
+    if (pulses < 100) pulses = 100;
     uint32_t dur = (uint32_t)pulses * 2;   /* ms */
 
     LOG("Motor: %s %ld pulses %lums",

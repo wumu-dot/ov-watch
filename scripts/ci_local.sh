@@ -2,7 +2,8 @@
 # ov-watch 本地CI门禁脚本：编译校验+故障日志自动匹配
 set -euo pipefail
 
-cd firmware
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$REPO_ROOT/firmware"
 
 echo "🔨 启动项目编译校验"
 mingw32-make -j6 clean && mingw32-make -j6 all
@@ -45,6 +46,11 @@ if [ "$PASS_CHECK" -eq 0 ]; then
     exit 1
 fi
 echo "✅ 全部自动化规范校验通过"
+
+# ========== CLAUDE.md 文档漂移检查 ==========
+echo "📋 检查 CLAUDE.md 文档一致性"
+bash "$REPO_ROOT/scripts/check-doc-drift.sh" "$REPO_ROOT/firmware/" "$REPO_ROOT/CLAUDE.md" || { echo "❌ 文档漂移！"; exit 1; }
+
 # 可按需开启单元测试、静态代码检查
 # mingw32-make test
 # cppcheck --enable=warning,performance Core/ App/
